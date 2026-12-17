@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Розрахунок прямокутника</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            color: #222;
+            margin: 0;
+            padding: 40px 16px;
+        }
+        .card {
+            max-width: 420px;
+            margin: 0 auto;
+            background: #fff;
+            border: 1px solid #d6dbe4;
+            border-radius: 8px;
+            padding: 24px 28px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, .06);
+        }
+        h1 {
+            font-size: 22px;
+            margin: 0 0 4px;
+        }
+        .subtitle {
+            margin: 0 0 20px;
+            color: #666;
+            font-size: 14px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+        td {
+            padding: 6px 4px;
+        }
+        td:first-child {
+            width: 55%;
+        }
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 6px 8px;
+            font-size: 16px;
+            border: 1px solid #9aa3b2;
+            border-radius: 4px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #3b6fd8;
+            box-shadow: 0 0 0 3px rgba(59, 111, 216, .2);
+        }
+        input.invalid {
+            border-color: #d33;
+            background: #fff5f5;
+        }
+        .result {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        tr.separator td {
+            border-top: 1px solid #e3e6ec;
+            padding: 0;
+            height: 8px;
+        }
+        #message {
+            min-height: 20px;
+            margin: 14px 0 0;
+            color: #d33;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>Розрахунок прямокутника</h1>
+    <p class="subtitle">Введіть довжину та ширину. Результати обчислюються одразу під час введення.</p>
+
+    <table>
+        <tr>
+            <td><label for="length">Довжина</label></td>
+            <td><input type="text" id="length" inputmode="decimal" autocomplete="off" oninput="calculate()"></td>
+        </tr>
+        <tr>
+            <td><label for="width">Ширина</label></td>
+            <td><input type="text" id="width" inputmode="decimal" autocomplete="off" oninput="calculate()"></td>
+        </tr>
+        <tr class="separator"><td colspan="2"></td></tr>
+        <tr>
+            <td>Периметр</td>
+            <td class="result" id="perimeter">—</td>
+        </tr>
+        <tr>
+            <td>Площа</td>
+            <td class="result" id="area">—</td>
+        </tr>
+        <tr>
+            <td>Довжина діагоналі</td>
+            <td class="result" id="diagonal">—</td>
+        </tr>
+    </table>
+
+    <p id="message"></p>
+</div>
+
+<script>
+    // Перетворює текст поля на число. Кома теж дозволена як десятковий роздільник.
+    // Повертає null, якщо поле порожнє, і NaN, якщо введено не число.
+    function readNumber(input) {
+        var text = input.value.trim().replace(',', '.');
+        if (text === '') {
+            return null;
+        }
+        if (!/^\d*\.?\d+$|^\d+\.$/.test(text)) {
+            return NaN;
+        }
+        return parseFloat(text);
+    }
+
+    // Округлює до 4 знаків після коми і прибирає зайві нулі (10.0000 -> 10)
+    function format(value) {
+        return String(Math.round(value * 10000) / 10000);
+    }
+
+    // Виводить результати (або прочерки) у написи
+    function showResults(perimeter, area, diagonal) {
+        document.getElementById('perimeter').innerHTML = perimeter;
+        document.getElementById('area').innerHTML = area;
+        document.getElementById('diagonal').innerHTML = diagonal;
+    }
+
+    // Головна функція: викликається при кожній зміні числа в будь-якому з полів
+    function calculate() {
+        var lengthInput = document.getElementById('length');
+        var widthInput = document.getElementById('width');
+        var message = document.getElementById('message');
+
+        var a = readNumber(lengthInput);
+        var b = readNumber(widthInput);
+
+        // Підсвічуємо поле червоним, якщо в ньому не число
+        lengthInput.className = (a !== null && isNaN(a)) ? 'invalid' : '';
+        widthInput.className = (b !== null && isNaN(b)) ? 'invalid' : '';
+
+        if ((a !== null && isNaN(a)) || (b !== null && isNaN(b))) {
+            message.innerHTML = 'Введіть додатне число (наприклад, 2 або 3.5).';
+            showResults('—', '—', '—');
+            return;
+        }
+
+        if (a === null || b === null) {
+            message.innerHTML = '';
+            showResults('—', '—', '—');
+            return;
+        }
+
+        if (a === 0 || b === 0) {
+            message.innerHTML = 'Довжина та ширина мають бути більшими за нуль.';
+            showResults('—', '—', '—');
+            return;
+        }
+
+        message.innerHTML = '';
+
+        var perimeter = 2 * (a + b);              // P = 2(a + b)
+        var area = a * b;                         // S = a * b
+        var diagonal = Math.sqrt(a * a + b * b);  // d = √(a² + b²)
+
+        showResults(format(perimeter), format(area), format(diagonal));
+    }
+</script>
+
+</body>
+</html>
